@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cresium × Google Cloud - FinTech Integration Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c1a2d 0%, #1a365d 50%, #0f3460 100%);
+            color: #e2e8f0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 3D Canvas Container */
+        #three-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.7;
+        }
+
+        /* Header */
+        header {
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid rgba(94, 234, 212, 0.2);
+            position: relative;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #5eead4, #38bdf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+
+        .google-cloud-badge {
+            background: linear-gradient(45deg, #4285f4, #34a853, #fbbc05, #ea4335);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 6rem 5% 4rem;
+            text-align: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .hero h2 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(90deg, #5eead4, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: linear-gradient(90deg, #0ea5e9, #3b82f6);
+            color: white;
+            padding: 1.2rem 2.5rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(14, 165, 233, 0.5);
+        }
+
+        /* Main Content */
+        .content-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 5% 5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* App Showcase */
+        .app-showcase {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            margin: 5rem 0;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 30px;
+            padding: 4rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(94, 234, 212, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .app-image {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            transform: perspective(1000px) rotateY(-5deg);
+            transition: transform 0.5s ease;
+        }
+
+        .app-image:hover {
+            transform: perspective(1000px) rotateY(0deg);
+        }
+
+        .app-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .app-info h3 {
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+            color: #5eead4;
+        }
+
+        .app-info p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #cbd5e1;
+            margin-bottom: 2rem;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 4rem 0;
+        }
+
+        .feature-card {
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 1px solid rgba(94, 234, 212, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #5eead4, #3b82f6);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(14, 165, 233, 0.2);
+            border-color: rgba(94, 234, 212, 0.5);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: #38bdf8;
+        }
+
+        .feature-card h4 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #e2e8f0;
+        }
+
+        .feature-card p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        /* Google Cloud Integration */
+        .integration-section {
+            margin: 6rem 0;
+            text-align: center;
+        }
+
+        .integration-section h3 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #5eead4;
+        }
+
+        .integration-badges {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(15, 23, 42, 0.9);
+            padding: 4rem 5%;
+            border-top: 1px solid rgba(94, 234, 212, 0.2);
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-section h4 {
+            color: #5eead4;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .contact-info a {
+            color: #cbd5e1;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.8rem;
+            transition: color 0.3s ease;
+        }
+
+        .contact-info a:hover {
+            color: #5eead4;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .app-showcase {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+            
+            .hero h2 {
+                font-size: 2.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h2 {
+                font-size: 2.2rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .app-showcase {
+                padding: 2rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Background -->
+    <div id="three-container"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fas fa-chart-line" style="font-size: 2rem; color: #5eead4;"></i>
+            <h1>Cresium × Google Cloud</h1>
+        </div>
+        <div class="google-cloud-badge">
+            <i class="fab fa-google"></i>
+            Google Cloud Partner
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h2>Argentina's First FinTech Platform Powered by Google Cloud</h2>
+        <p>Cresium integrates Google Cloud's AI, security, and scalability to deliver the ultimate financial platform for Latin American SMEs. Experience banking, investment, and lending in one intelligent solution.</p>
+        <a href="https://cresium.xyz/" target="_blank" class="cta-button">
+            <i class="fas fa-rocket"></i>
+            Launch Your Business Account
+        </a>
+    </section>
+
+    <!-- Main Content -->
+    <div class="content-wrapper">
+        <!-- App Showcase -->
+        <section class="app-showcase">
+            <div class="app-image">
+                <img src="https://framerusercontent.com/images/uh9wXSsoehXIxUo0PsPpYiI5qss.png?scale-down-to=4096&width=4416&height=2484" alt="Cresium Platform Dashboard">
+            </div>
+            <div class="app-info">
+                <h3>Intelligent Financial Dashboard</h3>
+                <p>Our AI-powered platform leverages Google Cloud's machine learning to provide real-time insights, automated reconciliation, and predictive analytics. Experience seamless banking operations with enterprise-grade security and scalability.</p>
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <span style="background: rgba(94, 234, 212, 0.2); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem;">
+                        <i class="fas fa-brain"></i> Google AI/ML
+                    </span>
+                    <span style="background: rgba(56, 189, 248, 0.2); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem;">
+                        <i class="fas fa-database"></i> BigQuery Analytics
+                    </span>
+                    <span style="background: rgba(129, 140, 248, 0.2); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem;">
+                        <i class="fas fa-shield-alt"></i> Cloud Security
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Grid -->
+        <section class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h4>AI-Powered Reconciliation</h4>
+                <p>Leveraging Google Cloud AI to automate payment matching and financial reconciliation with 99.9% accuracy.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h4>Real-Time Analytics</h4>
+                <p>BigQuery-powered insights deliver real-time financial data and predictive analytics for smarter decisions.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h4>Enterprise Security</h4>
+                <p>Google Cloud's security infrastructure ensures bank-level protection for all transactions and data.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-expand-arrows-alt"></i>
+                </div>
+                <h4>Auto-Scaling Infrastructure</h4>
+                <p>Handles thousands of concurrent transactions with zero downtime using Google Cloud's global network.</p>
+            </div>
+        </section>
+
+        <!-- Google Cloud Integration -->
+        <section class="integration-section">
+            <h3>Powered by Google Cloud Services</h3>
+            <p style="max-width: 800px; margin: 0 auto 2rem; color: #cbd5e1;">
+                Our platform is built on Google Cloud's cutting-edge technology stack, ensuring reliability, security, and scalability.
+            </p>
+            <div class="integration-badges">
+                <div class="badge">
+                    <i class="fas fa-brain" style="color: #34a853;"></i>
+                    AI/ML Engine
+                </div>
+                <div class="badge">
+                    <i class="fas fa-chart-bar" style="color: #4285f4;"></i>
+                    BigQuery Analytics
+                </div>
+                <div class="badge">
+                    <i class="fas fa-database" style="color: #fbbc05;"></i>
+                    Cloud SQL
+                </div>
+                <div class="badge">
+                    <i class="fas fa-shield-alt" style="color: #ea4335;"></i>
+                    Cloud Security
+                </div>
+                <div class="badge">
+                    <i class="fas fa-server" style="color: #5eead4;"></i>
+                    Compute Engine
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Contact Cresium</h4>
+                <div class="contact-info">
+                    <a href="mailto:lorenzo@cresium.xyz">
+                        <i class="fas fa-envelope"></i> lorenzo@cresium.xyz
+                    </a>
+                    <a href="https://cresium.xyz/" target="_blank">
+                        <i class="fas fa-globe"></i> https://cresium.xyz/
+                    </a>
+                    <a>
+                        <i class="fas fa-map-marker-alt"></i> Argentina
+                    </a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Google Cloud Services</h4>
+                <div class="contact-info">
+                    <a>AI & Machine Learning</a>
+                    <a>Big Data Analytics</a>
+                    <a>Cloud Infrastructure</a>
+                    <a>Security & Compliance</a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Cresium Solutions</h4>
+                <div class="contact-info">
+                    <a>Business Banking</a>
+                    <a>Smart Reconciliation</a>
+                    <a>Bulk Payments</a>
+                    <a>Financial Analytics</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>© 2024 Cresium × Google Cloud Integration Platform. Argentina's First FinTech Solution for SMEs.</p>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem;">Built with Three.js & Google Cloud Technologies</p>
+        </div>
+    </footer>
+
+    <script>
+        // Three.js 3D Background
+        let scene, camera, renderer, particles;
+
+        function init() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            document.getElementById('three-container').appendChild(renderer.domElement);
+
+            // Create glowing particles
+            const particleGeometry = new THREE.BufferGeometry();
+            const particleCount = 1500;
+            const posArray = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 50;
+                colors[i] = Math.random();
+            }
+
+            particleGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const particleMaterial = new THREE.PointsMaterial({
+                size: 0.05,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            particles = new THREE.Points(particleGeometry, particleMaterial);
+            scene.add(particles);
+
+            // Add floating 3D shapes
+            const geometry = new THREE.IcosahedronGeometry(1, 0);
+            const material = new THREE.MeshPhongMaterial({
+                color: 0x5eead4,
+                shininess: 100,
+                transparent: true,
+                opacity: 0.3
+            });
+
+            const shapes = [];
+            for (let i = 0; i < 10; i++) {
+                const shape = new THREE.Mesh(geometry, material);
+                shape.position.set(
+                    (Math.random() - 0.5) * 30,
+                    (Math.random() - 0.5) * 20,
+                    (Math.random() - 0.5) * 20
+                );
+                shape.scale.setScalar(Math.random() * 2 + 0.5);
+                scene.add(shape);
+                shapes.push(shape);
+            }
+
+            // Add lights
+            const ambientLight = new THREE.AmbientLight(0x5eead4, 0.3);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0x38bdf8, 0.8);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+
+            const pointLight = new THREE.PointLight(0x818cf8, 0.6, 100);
+            pointLight.position.set(-5, -5, 5);
+            scene.add(pointLight);
+
+            camera.position.z = 20;
+
+            // Mouse movement effect
+            document.addEventListener('mousemove', (event) => {
+                const mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                const mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                camera.position.x = mouseX * 2;
+                camera.position.y = mouseY * 2;
+                camera.lookAt(scene.position);
+            });
+
+            // Animation
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                particles.rotation.x += 0.0005;
+                particles.rotation.y += 0.001;
+                
+                shapes.forEach((shape, i) => {
+                    shape.rotation.x += 0.005;
+                    shape.rotation.y += 0.003;
+                    shape.position.y += Math.sin(Date.now() * 0.001 + i) * 0.005;
+                });
+                
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
